@@ -257,9 +257,28 @@ tr:hover{background:var(--lgray)}
       document.getElementById('flotteGate').remove();
     };
   }
+  function codeDansUrl(){
+    try{
+      var m=location.search.match(/[?&](?:code|c)=([^&]+)/);
+      return m ? decodeURIComponent(m[1]) : null;
+    }catch(e){ return null; }
+  }
   function demarrer(){
     var code=null;
     try{ code=localStorage.getItem(CLE_STOCK); }catch(e){}
+    // Lien personnel : activation automatique via le code present dans l'adresse
+    if(!code){
+      var c=codeDansUrl();
+      if(c){
+        var r0=verifier(c);
+        if(r0.ok){
+          try{ localStorage.setItem(CLE_STOCK,c.trim()); }catch(e){}
+          try{ history.replaceState(null,'',location.pathname); }catch(e){}
+          window.__FLOTTE_LICENCE=r0.payload;
+          return;
+        }
+      }
+    }
     if(!code){ afficherPortail(''); return; }
     var r=verifier(code);
     if(!r.ok){ try{ localStorage.removeItem(CLE_STOCK); }catch(e){} afficherPortail(r.msg); return; }
